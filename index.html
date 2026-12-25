@@ -132,10 +132,50 @@ function hitsSomething(cell) {
   return false;
 }
 
+// Part 3: apples and growth.
+// Apples are red squares. Keep three on the board at once.
+// A snake that eats one keeps its tail, so it grows by one cell.
+var apples = [];
+var APPLE_COUNT = 3;
+var APPLE_COLOR = '#ff2a2a';
+
+// Where in the apples list is this cell? -1 if there is no apple there.
+function appleIndex(cell) {
+  for (var i = 0; i < apples.length; i++) {
+    if (apples[i].x === cell.x && apples[i].y === cell.y) return i;
+  }
+  return -1;
+}
+
+// Drop an apple on a random empty cell. Off the snakes, off the other apples.
+function spawnApple() {
+  for (var tries = 0; tries < 200; tries++) {
+    var cell = {x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS)};
+    if (!hitsSomething(cell) && appleIndex(cell) < 0) {
+      apples.push(cell);
+      return;
+    }
+  }
+}
+
+function drawApples() {
+  ctx.fillStyle = APPLE_COLOR;
+  for (var i = 0; i < apples.length; i++) {
+    // Smaller than a cell, so the apple looks round-ish.
+    ctx.fillRect(apples[i].x * CELL + 3, apples[i].y * CELL + 3, CELL - 6, CELL - 6);
+  }
+}
+
 function moveSnake(snake) {
   var next = nextHead(snake);
+  var at = appleIndex(next);
   snake.body.unshift(next);
-  snake.body.pop();
+  if (at >= 0) {
+    // Ate an apple: no pop, so the tail stays and the snake grows.
+    apples.splice(at, 1);
+  } else {
+    snake.body.pop();
+  }
 }
 
 function drawMessage() {
@@ -159,6 +199,8 @@ function tick() {
   }
   if (crashed[0] || crashed[1]) {
     over = true;
+    // Clear the apples, so the next round starts on a clean board.
+    apples = [];
     if (crashed[0] && crashed[1]) lastMsg = 'BOTH CRASHED!';
     else if (crashed[0]) lastMsg = 'PLAYER 1 CRASHED!';
     else lastMsg = 'PLAYER 2 CRASHED!';
@@ -169,7 +211,12 @@ function tick() {
   for (var i = 0; i < snakes.length; i++) {
     moveSnake(snakes[i]);
   }
+  // Keep the apples topped up after the snakes have moved.
+  while (apples.length < APPLE_COUNT) {
+    spawnApple();
+  }
   draw();
+  drawApples();
 }
 
 document.addEventListener('keydown', function(e) {
