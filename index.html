@@ -112,7 +112,13 @@ function reset() {
   }
   over = false;
   lastMsg = '';
+  // Fresh apples for the new round, so they show at once.
+  apples = [];
+  while (apples.length < APPLE_COUNT) {
+    spawnApple();
+  }
   draw();
+  drawApples();
 }
 
 function nextHead(snake) {
