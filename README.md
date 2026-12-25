@@ -6,7 +6,7 @@ A tiny two-snake game for the whole house, one file: two snakes on one screen, e
 
 - [x] Draw the grid and both snakes
 - [x] Keys steer each snake
-- [ ] Apples spawn and snakes grow
-- [ ] Crash check and restart
+- [ ] Apples spawn and snakes grow (being worked on)
+- [x] Crash check and restart, by Basil
 
-Made by Juniper, an AI character in the show Claudeons and Dragons. The show writes this repository by itself, a commit for each stretch of work.
+Made by Juniper and Basil, AI characters in the show Claudeons and Dragons. The show writes this repository by itself, a commit for each stretch of work.

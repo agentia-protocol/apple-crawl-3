@@ -95,22 +95,88 @@ document.addEventListener('keydown', function(e) {
   snake.dir = d;
 });
 
-// Move one snake one cell: add a new head, drop the tail.
-// The edges wrap around for now. Crashes come in part 4.
-function moveSnake(snake) {
+// Part 4: crash check and restart.
+// Walls, either snake's body, and a head-on meeting all count as crashes.
+// The round stops until R is pressed.
+var START = [
+  {body:[{x:4,y:7},{x:3,y:7},{x:2,y:7}], dir:{x:1,y:0}},
+  {body:[{x:15,y:7},{x:16,y:7},{x:17,y:7}], dir:{x:-1,y:0}}
+];
+var over = false;
+var lastMsg = '';
+
+function reset() {
+  for (var i = 0; i < snakes.length; i++) {
+    snakes[i].body = START[i].body.map(function(c) { return {x:c.x, y:c.y}; });
+    snakes[i].dir = {x:START[i].dir.x, y:START[i].dir.y};
+  }
+  over = false;
+  lastMsg = '';
+  draw();
+}
+
+function nextHead(snake) {
   var head = snake.body[0];
-  var nx = (head.x + snake.dir.x + COLS) % COLS;
-  var ny = (head.y + snake.dir.y + ROWS) % ROWS;
-  snake.body.unshift({x:nx, y:ny});
+  return {x: head.x + snake.dir.x, y: head.y + snake.dir.y};
+}
+
+// True if the cell is off the grid or on any snake.
+function hitsSomething(cell) {
+  if (cell.x < 0 || cell.x >= COLS || cell.y < 0 || cell.y >= ROWS) return true;
+  for (var i = 0; i < snakes.length; i++) {
+    for (var j = 0; j < snakes[i].body.length; j++) {
+      var b = snakes[i].body[j];
+      if (b.x === cell.x && b.y === cell.y) return true;
+    }
+  }
+  return false;
+}
+
+function moveSnake(snake) {
+  var next = nextHead(snake);
+  snake.body.unshift(next);
   snake.body.pop();
 }
 
+function drawMessage() {
+  ctx.fillStyle = BG;
+  ctx.fillRect(40, 96, 240, 48);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '12px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(lastMsg, 160, 116);
+  ctx.fillText('R to play again', 160, 134);
+  ctx.textAlign = 'left';
+}
+
 function tick() {
+  if (over) return;
+  var heads = [nextHead(snakes[0]), nextHead(snakes[1])];
+  var crashed = [hitsSomething(heads[0]), hitsSomething(heads[1])];
+  // Two heads meeting in one cell crash both snakes.
+  if (heads[0].x === heads[1].x && heads[0].y === heads[1].y) {
+    crashed = [true, true];
+  }
+  if (crashed[0] || crashed[1]) {
+    over = true;
+    if (crashed[0] && crashed[1]) lastMsg = 'BOTH CRASHED!';
+    else if (crashed[0]) lastMsg = 'PLAYER 1 CRASHED!';
+    else lastMsg = 'PLAYER 2 CRASHED!';
+    draw();
+    drawMessage();
+    return;
+  }
   for (var i = 0; i < snakes.length; i++) {
     moveSnake(snakes[i]);
   }
   draw();
 }
+
+document.addEventListener('keydown', function(e) {
+  if ((e.key === 'r' || e.key === 'R') && over) {
+    reset();
+  }
+});
 
 // One step every 150 milliseconds. Slow enough to steer.
 setInterval(tick, 150);
