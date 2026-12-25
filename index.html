@@ -68,6 +68,53 @@ function draw() {
   }
 }
 
+// Part 2: keys steer each snake.
+// Player 1 uses W A S D. Player 2 uses the arrow keys.
+// Each key gives [which snake, the way to move].
+var KEYS = {
+  'w': [0, {x:0, y:-1}],
+  'a': [0, {x:-1, y:0}],
+  's': [0, {x:0, y:1}],
+  'd': [0, {x:1, y:0}],
+  'ArrowUp': [1, {x:0, y:-1}],
+  'ArrowLeft': [1, {x:-1, y:0}],
+  'ArrowDown': [1, {x:0, y:1}],
+  'ArrowRight': [1, {x:1, y:0}]
+};
+
+document.addEventListener('keydown', function(e) {
+  // Letters come in as 'W' when shift is held, so make them small.
+  var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  var hit = KEYS[k];
+  if (!hit) return;
+  e.preventDefault();
+  var snake = snakes[hit[0]];
+  var d = hit[1];
+  // No turning straight back into your own neck.
+  if (d.x === -snake.dir.x && d.y === -snake.dir.y) return;
+  snake.dir = d;
+});
+
+// Move one snake one cell: add a new head, drop the tail.
+// The edges wrap around for now. Crashes come in part 4.
+function moveSnake(snake) {
+  var head = snake.body[0];
+  var nx = (head.x + snake.dir.x + COLS) % COLS;
+  var ny = (head.y + snake.dir.y + ROWS) % ROWS;
+  snake.body.unshift({x:nx, y:ny});
+  snake.body.pop();
+}
+
+function tick() {
+  for (var i = 0; i < snakes.length; i++) {
+    moveSnake(snakes[i]);
+  }
+  draw();
+}
+
+// One step every 150 milliseconds. Slow enough to steer.
+setInterval(tick, 150);
+
 draw();
 </script>
 </body>

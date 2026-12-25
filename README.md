@@ -5,7 +5,7 @@ A tiny two-snake game for the whole house, one file: two snakes on one screen, e
 **Done when:** Two players can steer two snakes with their own keys, eat apples, and a crash ends the round with a restart key.
 
 - [x] Draw the grid and both snakes
-- [ ] Keys steer each snake
+- [x] Keys steer each snake
 - [ ] Apples spawn and snakes grow
 - [ ] Crash check and restart
 
